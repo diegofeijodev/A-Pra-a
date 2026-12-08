@@ -16,6 +16,9 @@
  * a mídia da praça (`seedMidia`: provas, campanhas, criativos e tráfego), que
  * depende da praça existir.
  */
+import { existsSync } from 'node:fs';
+import { loadEnvFile } from 'node:process';
+import { resolve } from 'node:path';
 import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import { seedCadences } from './seed-data/cadences';
@@ -57,7 +60,17 @@ export async function seedUsers(prisma: PrismaClient, plano: PlanoDoSeed) {
   console.log(`✔ Pessoas: ${plano.contas.map((c) => `${c.user.email} (senha: ${c.origem})`).join(', ')}`);
 }
 
+/**
+ * Lê `api/.env` antes de tudo: rodando por `ts-node` (`npm run seed`), o Prisma nem sempre acha o arquivo sozinho (no Windows o seed
+ * morria com "DATABASE_URL not found"). Variável já definida no ambiente vence a do arquivo; sem arquivo (contêiner), nada muda.
+ */
+function carregarEnv() {
+  const arquivo = resolve(__dirname, '..', '.env');
+  if (existsSync(arquivo)) loadEnvFile(arquivo);
+}
+
 async function main() {
+  carregarEnv();
   const prisma = new PrismaClient();
   try {
     const plano = planoDoSeed();
