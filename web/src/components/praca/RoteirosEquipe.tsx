@@ -342,8 +342,10 @@ export function RoteirosEquipe({ praca }: { praca: PracaView }) {
   const { data: consultores } = useConsultores();
   const doPraca = (consultores ?? []).filter((c) => atuaNaPraca(c, praca.id) && c.active);
   const { data: areas } = useAreas(praca.id);
-  const candidatos = useCandidatosRoteiro({ pracaId: praca.id, day, areaId: areaId || undefined });
-  const rotas = useRotasDoDia(day, praca.id);
+  // FIELD_ROUTES_ENABLED pelo `features` (nunca sondando a rota desligada, que responde 404).
+  const { features, carregando: carregandoFeatures } = useFeaturesMenu();
+  const candidatos = useCandidatosRoteiro({ pracaId: praca.id, day, areaId: areaId || undefined }, features.routes);
+  const rotas = useRotasDoDia(day, praca.id, features.routes);
   const montar = useMontarRoteiro();
   const consultor = doPraca.find((c) => c.id === consultantId);
   const meta = rotas.data?.[0]?.progress.meta ?? 30;
@@ -361,7 +363,7 @@ export function RoteirosEquipe({ praca }: { praca: PracaView }) {
       return novo;
     });
 
-  const desligado = rotas.isError && /ROUTES_DISABLED|não está habilitado/i.test(apiErrorMessage(rotas.error, ''));
+  const desligado = (!carregandoFeatures && !features.routes) || (rotas.isError && /ROUTES_DISABLED|não está habilitado/i.test(apiErrorMessage(rotas.error, '')));
 
   return (
     <div className="mt-4 space-y-5">

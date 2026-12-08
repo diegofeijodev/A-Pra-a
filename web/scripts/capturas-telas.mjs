@@ -23,7 +23,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { chromium } from '/home/doutor/coding/freela/freela-web-v2/node_modules/playwright/index.mjs';
+import { chromium } from './lib/playwright.mjs';
 
 const BASE = 'http://localhost:3024';
 const API = 'http://localhost:3014';

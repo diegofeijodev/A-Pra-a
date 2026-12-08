@@ -133,7 +133,8 @@ export default function ConsultorDetalhePage() {
       {/* Lote F2 (§44.7): as praças em que atua — só admin e só com a flag. */}
       {user?.is_admin && features.multi_praca && <PracasDoConsultor consultor={c} />}
 
-      <GanhosConsultor consultantId={id} nome={c.name} />
+      {/* Ganhos só com FIELD_EARNINGS_ENABLED (pelo `features`, nunca sondando a rota desligada). */}
+      {features.earnings && <GanhosConsultor consultantId={id} nome={c.name} />}
 
       {editando && <ConsultorDialog aberto consultor={c} onFechar={() => setEditando(false)} />}
 

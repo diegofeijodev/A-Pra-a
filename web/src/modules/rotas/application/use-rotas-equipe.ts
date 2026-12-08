@@ -20,15 +20,16 @@ import {
 
 const chaveRotas = (day: string, pracaId?: string) => ['rotas', day, pracaId ?? ''] as const;
 
-export function useRotasDoDia(day: string, pracaId?: string) {
-  return useQuery({ queryKey: chaveRotas(day, pracaId), queryFn: () => listRoutes(day, pracaId), refetchInterval: 60_000 });
+/** `ligado` = `features.routes` (FIELD_ROUTES_ENABLED): desligado, não chama a rota (que responderia 404). */
+export function useRotasDoDia(day: string, pracaId?: string, ligado = true) {
+  return useQuery({ queryKey: chaveRotas(day, pracaId), queryFn: () => listRoutes(day, pracaId), refetchInterval: 60_000, enabled: ligado });
 }
 
-export function useCandidatosRoteiro(p: { pracaId?: string; day: string; areaId?: string }) {
+export function useCandidatosRoteiro(p: { pracaId?: string; day: string; areaId?: string }, ligado = true) {
   return useQuery({
     queryKey: ['rotas', 'candidatos', p.pracaId, p.day, p.areaId ?? ''],
     queryFn: () => listRouteCandidates({ pracaId: p.pracaId!, day: p.day, areaId: p.areaId }),
-    enabled: !!p.pracaId,
+    enabled: ligado && !!p.pracaId,
   });
 }
 
